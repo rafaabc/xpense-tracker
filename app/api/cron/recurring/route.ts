@@ -1,9 +1,10 @@
+import { isValidBearer } from '@/lib/cron-auth'
 import { runCatchUpAllUsers } from '@/lib/recurrence-engine'
 import { revalidatePath } from 'next/cache'
 
 export async function GET(req: Request) {
   const authHeader = req.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isValidBearer(authHeader, process.env.CRON_SECRET)) {
     return new Response('Unauthorized', { status: 401 })
   }
 
