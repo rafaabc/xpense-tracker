@@ -145,6 +145,14 @@ Brand summary: emerald green + warm paper neutrals, Space Grotesk display / Hank
 - `scripts/backfill-self-person.mjs` (`npm run db:backfill`) — idempotent: self person, payer on old rows, links generated expenses to templates
 - Person foreign keys use `onDelete: 'no action'` so deleting a user can still cascade
 
+## Norevify Integration
+
+`/api/cron/norevify` pulls last month's total from Norevify (`lib/norevify-client.ts`) and, for now, only logs it. It is not scheduled yet.
+
+- Env: `NOREVIFY_URL`, `NOREVIFY_TOKEN` (same value as Norevify's `INTEGRATION_TOKEN`), plus `CRON_SECRET`
+- Response contract: `tests/fixtures/monthly-total.contract.json`, mirrored in the Norevify repo — change both together
+- Cron routes check the header with `isValidBearer` (`lib/cron-auth.ts`)
+
 ## E2E Test Infrastructure
 
 `playwright.config.ts` loads `.env.local` via `dotenv` and sets `NODE_OPTIONS=--use-system-ca`.
