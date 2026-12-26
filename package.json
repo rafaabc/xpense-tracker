@@ -13,14 +13,14 @@
     "test:e2e": "dotenv -e .env.local -e .env.e2e -- playwright test",
     "db:push": "dotenv -e .env.local -- drizzle-kit push",
     "db:backfill": "dotenv -e .env.local -- node --use-system-ca scripts/backfill-self-person.mjs",
-    "db:studio":"dotenv -e .env.local -- drizzle-kit studio"
+    "db:studio": "dotenv -e .env.local -- drizzle-kit studio"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
-    "lucide-react": "^1.88.0",
-    "next": "16.5.0",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
     "next-auth": "^5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -28,13 +28,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.14",
-    "@types/node": "^26.6.11",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
@@ -42,11 +42,11 @@
     "dotenv-cli": "^11.1.0",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
-    "eslint-config-next": "16.5.1",
-    "jsdom": "^31.0.1",
+    "eslint-config-next": "16.5.3",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.1"
   }
 }
