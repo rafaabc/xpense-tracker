@@ -58,6 +58,17 @@ describe('GET /api/cron/norevify', () => {
     expect((await call('Bearer test-cron-secret')).status).toBe(500)
   })
 
+  it('recovers the same month on the next day after a failure', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'))
+      .mockResolvedValue(new Response(JSON.stringify({ month: '2026-11', total: 1, currency: 'DKK' })))
+
+    expect((await call('Bearer test-cron-secret')).status).toBe(502)
+    vi.setSystemTime(new Date('2026-12-02T03:00:00Z'))
+    expect((await call('Bearer test-cron-secret')).status).toBe(200)
+    expect(importMock).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ month: '2026-11' }), '2026-11-30')
+  })
+
   it('returns 502 when Norevify fails', async () => {
     fetchMock.mockResolvedValue(new Response('{}', { status: 500 }))
     expect((await call('Bearer test-cron-secret')).status).toBe(502)

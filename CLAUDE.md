@@ -147,7 +147,7 @@ Brand summary: emerald green + warm paper neutrals, Space Grotesk display / Hank
 
 ## Norevify Integration
 
-`/api/cron/norevify` pulls last month's total from Norevify (`lib/norevify-client.ts`) and saves it as one expense split 50/50 (`lib/norevify-import.ts`). It is not scheduled yet.
+`/api/cron/norevify` pulls last month's total from Norevify (`lib/norevify-client.ts`) and saves it as one expense split 50/50 (`lib/norevify-import.ts`). Vercel Cron runs it at 03:00 UTC on days 1-5 (`vercel.json`). Vercel does not retry a failed run, so the next day is the retry; if all five fail, import or add the month by hand.
 
 - Idempotent through `expense.external_ref` (`norevify:YYYY-MM`), unique per user. A later change in Norevify is logged as `drift`, never written
 - Nothing is imported when the total is zero or the currencies differ
