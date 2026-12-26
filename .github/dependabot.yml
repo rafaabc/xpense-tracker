@@ -35,8 +35,9 @@ updates:
         dependency-type: 'development'
         patterns:
           - '*'
-      # next and eslint-config-next must move together. Listed before the
-      # prod/dev groups (first match wins) so they don't split across them.
+      # next and eslint-config-next must move together. The prod/dev groups
+      # below exclude them: listing this group first was not enough, and both
+      # packages also showed up in the prod/dev PRs.
       next-stack:
         patterns:
           - 'next'
@@ -46,11 +47,17 @@ updates:
           - 'patch'
       production-dependencies:
         dependency-type: 'production'
+        exclude-patterns:
+          - 'next'
+          - 'eslint-config-next'
         update-types:
           - 'minor'
           - 'patch'
       development-dependencies:
         dependency-type: 'development'
+        exclude-patterns:
+          - 'next'
+          - 'eslint-config-next'
         update-types:
           - 'minor'
           - 'patch'
