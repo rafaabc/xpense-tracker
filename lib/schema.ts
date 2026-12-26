@@ -131,33 +131,42 @@ export const people = pgTable(
   ]
 );
 
-export const expenses = pgTable("expense", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  subcategoryId: text("subcategory_id")
-    .notNull()
-    .references(() => subcategories.id, { onDelete: "cascade" }),
-  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
-  date: date("date", { mode: "string" }).notNull(),
-  // null only on rows created before US-18 or by recurrence; read as the user
-  // "no action" (not "restrict") so deleting a user can cascade through both tables
-  payerPersonId: text("payer_person_id").references(() => people.id, {
-    onDelete: "no action",
-  }),
-  splitMode: text("split_mode", { enum: ["personal", "split"] })
-    .notNull()
-    .default("personal"),
-  // Set on expenses generated from a template (US-21)
-  recurringTemplateId: text("recurring_template_id").references(
-    () => recurringTemplates.id,
-    { onDelete: "set null" }
-  ),
-  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
-});
+export const expenses = pgTable(
+  "expense",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    subcategoryId: text("subcategory_id")
+      .notNull()
+      .references(() => subcategories.id, { onDelete: "cascade" }),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    // null only on rows created before US-18 or by recurrence; read as the user
+    // "no action" (not "restrict") so deleting a user can cascade through both tables
+    payerPersonId: text("payer_person_id").references(() => people.id, {
+      onDelete: "no action",
+    }),
+    splitMode: text("split_mode", { enum: ["personal", "split"] })
+      .notNull()
+      .default("personal"),
+    // Set on expenses generated from a template (US-21)
+    recurringTemplateId: text("recurring_template_id").references(
+      () => recurringTemplates.id,
+      { onDelete: "set null" }
+    ),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    // Source of an imported expense ("norevify:2026-11"); null on every other row
+    externalRef: text("external_ref"),
+  },
+  (t) => [
+    // NULLs are distinct in Postgres, so only imported rows are constrained
+    uniqueIndex("expense_external_ref_user_idx").on(t.userId, t.externalRef),
+  ]
+);
 
 // Snapshot of how a split expense is divided (US-19)
 export const expenseShares = pgTable(
