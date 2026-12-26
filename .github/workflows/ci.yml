@@ -151,7 +151,7 @@ jobs:
         uses: neondatabase/create-branch-action@v6
         with:
           project_id: ${{ secrets.NEON_PROJECT_ID }}
-          parent: ${{ secrets.NEON_PARENT_BRANCH }}
+          parent_branch: ${{ secrets.NEON_PARENT_BRANCH }}
           branch_name: ci-${{ github.run_id }}-${{ github.run_attempt }}
           api_key: ${{ secrets.NEON_API_KEY }}
 
