@@ -37,7 +37,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
     "dotenv-cli": "^11.1.0",
     "drizzle-kit": "^0.31.10",
