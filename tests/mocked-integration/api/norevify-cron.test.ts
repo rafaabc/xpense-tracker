@@ -3,6 +3,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { GET } from '@/app/api/cron/norevify/route'
 
 const fetchMock = vi.fn()
+const importMock = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/norevify-import', () => ({ importMonthlyTotal: importMock }))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 const call = (authorization?: string) =>
   GET(new Request('http://localhost/api/cron/norevify', { headers: authorization ? { authorization } : {} }))
 
@@ -15,6 +18,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
+  importMock.mockReset().mockResolvedValue('imported')
 })
 
 afterEach(() => {
@@ -36,15 +40,22 @@ describe('GET /api/cron/norevify', () => {
     expect((await call('Bearer undefined')).status).toBe(401)
   })
 
-  it('fetches the previous month and logs the total', async () => {
+  it('imports the previous month, dated on its last day', async () => {
     const body = { month: '2026-11', total: 100.5, currency: 'DKK' }
     fetchMock.mockResolvedValue(new Response(JSON.stringify(body)))
 
     const res = await call('Bearer test-cron-secret')
 
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual(body)
-    expect(console.log).toHaveBeenCalledWith('[cron/norevify] 2026-11: 100.5 DKK')
+    expect(await res.json()).toEqual({ ...body, status: 'imported' })
+    expect(importMock).toHaveBeenCalledWith(body, '2026-11-30')
+    expect(console.log).toHaveBeenCalledWith('[cron/norevify] 2026-11: 100.5 DKK imported')
+  })
+
+  it('returns 500 when the import fails', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ month: '2026-11', total: 1, currency: 'DKK' })))
+    importMock.mockRejectedValue(new Error('database down'))
+    expect((await call('Bearer test-cron-secret')).status).toBe(500)
   })
 
   it('returns 502 when Norevify fails', async () => {

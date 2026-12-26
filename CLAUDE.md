@@ -147,9 +147,12 @@ Brand summary: emerald green + warm paper neutrals, Space Grotesk display / Hank
 
 ## Norevify Integration
 
-`/api/cron/norevify` pulls last month's total from Norevify (`lib/norevify-client.ts`) and, for now, only logs it. It is not scheduled yet.
+`/api/cron/norevify` pulls last month's total from Norevify (`lib/norevify-client.ts`) and saves it as one expense split 50/50 (`lib/norevify-import.ts`). It is not scheduled yet.
 
-- Env: `NOREVIFY_URL`, `NOREVIFY_TOKEN` (same value as Norevify's `INTEGRATION_TOKEN`), plus `CRON_SECRET`
+- Idempotent through `expense.external_ref` (`norevify:YYYY-MM`), unique per user. A later change in Norevify is logged as `drift`, never written
+- Nothing is imported when the total is zero or the currencies differ
+
+- Env: `NOREVIFY_URL`, `NOREVIFY_TOKEN` (same value as Norevify's `INTEGRATION_TOKEN`), `NOREVIFY_IMPORT_USER_ID`, `NOREVIFY_SUBCATEGORY_ID`, plus `CRON_SECRET`
 - Response contract: `tests/fixtures/monthly-total.contract.json`, mirrored in the Norevify repo — change both together
 - Cron routes check the header with `isValidBearer` (`lib/cron-auth.ts`)
 
